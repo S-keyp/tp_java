@@ -85,7 +85,7 @@ public class DepartementDTO {
     }
 
     public String getUserMaj() {
-        return userMaj;
+        return this.userMaj;
     }
 
     public void setUserMaj(String userMaj) {
@@ -93,7 +93,7 @@ public class DepartementDTO {
     }
 
     public LocalDateTime getDateMaj() {
-        return dateMaj;
+        return this.dateMaj;
     }
 
     public void setDateMaj(LocalDateTime dateMaj) {

@@ -96,7 +96,7 @@ public class VilleDTO {
     }
 
     public String getUserMaj() {
-        return userMaj;
+        return this.userMaj;
     }
 
     public void setUserMaj(String userMaj) {
@@ -104,7 +104,7 @@ public class VilleDTO {
     }
 
     public LocalDateTime getDateMaj() {
-        return dateMaj;
+        return this.dateMaj;
     }
 
     public void setDateMaj(LocalDateTime dateMaj) {

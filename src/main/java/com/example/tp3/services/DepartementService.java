@@ -1,62 +1,78 @@
 package com.example.tp3.services;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import com.example.tp3.dao.DepartementDAO;
 import com.example.tp3.dto.DepartementDTO;
 import com.example.tp3.entities.Departement;
+import com.example.tp3.object_mapper.DTOMapper;
 
 import jakarta.transaction.Transactional;
 
 @Service
 public class DepartementService {
     @Autowired
-    private DepartementDAO villeDAO;
+    private DepartementDAO departementDAO;
+    private DTOMapper dtoMapper;
 
-    public void initData() {
-        RestTemplate rTemplate = new RestTemplate();
-        String url = "https://geo.api.gouv.fr/departements";
-        DepartementDTO dto = rTemplate.getForObject(url, DepartementDTO.class);
-        System.out.println(dto);
+    private Departement sign(Departement departement) {
+        Authentication utilisateur = SecurityContextHolder.getContext().getAuthentication();
+        departement.setUserMaj(utilisateur == null ? "initialisation" : utilisateur.getName());
+        departement.setDateMaj(LocalDateTime.now());
+        return departement;
     }
 
-    public List<Departement> extractDepartements() {
-        return villeDAO.getVilles();
+    public List<DepartementDTO> extractDepartements() {
+        List<DepartementDTO> departementDtos = new ArrayList<>();
+        for (Departement d : departementDAO.getDepartements()) {
+            departementDtos.add(dtoMapper.versDepartementDTO(d));
+        }
+        return departementDtos;
     }
 
-    public Departement extractVille(int idVille) {
-        return villeDAO.getVilleById(idVille);
+    public DepartementDTO extractDepartement(int idDepartement) {
+        return dtoMapper.versDepartementDTO(departementDAO.getDepartementById(idDepartement));
     }
 
-    public List<Departement> extractVilles(String suffixe, Integer min, Integer max) {
+    public List<DepartementDTO> extractDepartements(String suffixe, Integer min, Integer max) {
+        List<DepartementDTO> departementDtos = new ArrayList<>();
         if (suffixe != null && min == null && max == null) {
-            return villeDAO.getVilleNameLike(suffixe);
+            for (Departement v : departementDAO.getDepartementNameLike(suffixe)) {
+                departementDtos.add(dtoMapper.versDepartementDTO(v));
+            }
+        } else if (suffixe == null && min != null && max == null) {
+            for (Departement v : departementDAO.getDepartementPopMin(min)) {
+                departementDtos.add(dtoMapper.versDepartementDTO(v));
+            }
+        } else {
+            for (Departement v : departementDAO.getDepartementPopMinPopMax(min, max)) {
+                departementDtos.add(dtoMapper.versDepartementDTO(v));
+            }
         }
-        if (suffixe == null && min != null && max == null) {
-            return villeDAO.getVillePopMin(min);
-        }
 
-        return villeDAO.getVillePopMinPopMax(min, max);
-
+        return departementDtos;
     }
 
     @Transactional
-    public List<Departement> insertVille(Departement ville) {
-        return villeDAO.createVille(ville);
+    public List<Departement> insertDepartement(Departement departement) {
+        return departementDAO.createDepartement(sign(departement));
     }
 
     @Transactional
-    public List<Departement> modifierVille(int idVille, Departement villeModifiee) {
-        return villeDAO.modifyVille(idVille, villeModifiee);
+    public List<Departement> modifierDepartement(int idDepartement, Departement departementModifiee) {
+        return departementDAO.modifyDepartement(idDepartement, sign(departementModifiee));
     }
 
     @Transactional
-    public List<Departement> supprimerVille(int idVille) {
-        return villeDAO.deleteVille(idVille);
+    public List<Departement> supprimerDepartement(int idDepartement) {
+        return departementDAO.deleteDepartement(idDepartement);
     }
 
 }

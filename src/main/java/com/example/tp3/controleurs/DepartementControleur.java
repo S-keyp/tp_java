@@ -15,9 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.tp3.dto.DepartementDTO;
 import com.example.tp3.entities.Departement;
-import com.example.tp3.exceptions.VilleInsertionException;
-import com.example.tp3.exceptions.VilleNotFoundException;
 import com.example.tp3.services.DepartementService;
 import com.itextpdf.text.BaseColor;
 import com.itextpdf.text.Document;
@@ -37,56 +36,50 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("/departements")
 public class DepartementControleur {
     @Autowired
-    DepartementService departementService;
+    private DepartementService departementService;
 
     /**
      * Extrait la liste de toute les villes
      * 
-     * @return - List<Departement>
+     * @return - List<DepartementDTO>
      */
     @GetMapping
-    public List<Departement> getDepartements() {
+    public List<DepartementDTO> getDepartements() {
         return departementService.extractDepartements();
     }
 
-    @GetMapping("/init")
-    public ResponseEntity initDepartements() {
-        departementService.initData();
-        return ResponseEntity.ok("It worked !");
-    }
-
     /**
      * Extrait une departement à l'aide de son Id
      * 
      * @param id
-     * @return - ResponseEntity<Departement>
-     * @throws VilleNotFoundException
+     * @return - ResponseEntity<DepartementDTO>
+     * @throws DepartementNotFoundException
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Departement> getVille(@PathVariable String id) throws VilleNotFoundException {
+    public ResponseEntity<DepartementDTO> getDepartement(@PathVariable String id) {
         int parsedId = Integer.parseInt(id);
-        return ResponseEntity.ok(departementService.extractVille(parsedId));
+        return ResponseEntity.ok(departementService.extractDepartement(parsedId));
     }
 
     /**
      * Extrait une departement à l'aide de son Id
      * 
      * @param id
-     * @return - ResponseEntity<Departement>
-     * @throws VilleNotFoundException
+     * @return - ResponseEntity<DepartementDTO>
+     * @throws DepartementNotFoundException
      */
     @GetMapping("/infos/{id}")
-    public ResponseEntity getVilleInfo(@PathVariable String id) throws VilleNotFoundException {
+    public ResponseEntity getDepartementInfo(@PathVariable String id) {
         int parsedId = Integer.parseInt(id);
-        Departement departement = departementService.extractVille(parsedId);
-        return ResponseEntity.ok("");
+        DepartementDTO departement = departementService.extractDepartement(parsedId);
+        return ResponseEntity.ok(departement);
     }
 
     @GetMapping("/fiche/{id}")
-    public void getFicheVille(@PathVariable String id, HttpServletResponse response)
-            throws IOException, DocumentException, VilleNotFoundException {
+    public void getFicheDepartement(@PathVariable String id, HttpServletResponse response)
+            throws IOException, DocumentException {
         int parsedId = Integer.parseInt(id);
-        Departement departement = departementService.extractVille(parsedId);
+        DepartementDTO departement = departementService.extractDepartement(parsedId);
 
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=\"fichier.pdf\"");
@@ -107,7 +100,7 @@ public class DepartementControleur {
         table.addCell(new PdfPCell(new Phrase("Name")));
         table.addCell(new PdfPCell(new Phrase("Population")));
 
-        table.addCell(new PdfPCell(new Phrase(departement.getId().toString())));
+        table.addCell(new PdfPCell(new Phrase(String.valueOf(departement.getId()))));
         table.addCell(new PdfPCell(new Phrase(departement.getNom())));
         table.addCell(new PdfPCell(new Phrase(String.valueOf(departement.getCode()))));
 
@@ -116,28 +109,25 @@ public class DepartementControleur {
     }
 
     @GetMapping("/recherche")
-    public ResponseEntity<List<Departement>> getVillesFromSuffix(@RequestParam(required = false) String suffix,
+    public ResponseEntity<List<DepartementDTO>> getDepartementsFromSuffix(@RequestParam(required = false) String suffix,
             @RequestParam(required = false) int min, @RequestParam(required = false) int max) {
-        return ResponseEntity.ok(departementService.extractVilles(suffix, min, max));
+        return ResponseEntity.ok(departementService.extractDepartements(suffix, min, max));
     }
 
     @PostMapping("/create")
-    public ResponseEntity<List<Departement>> insertVille(@RequestBody Departement departement)
-            throws VilleInsertionException {
-        return ResponseEntity.ok(departementService.insertVille(departement));
+    public ResponseEntity<List<Departement>> insertDepartement(@RequestBody Departement departement) {
+        return ResponseEntity.ok(departementService.insertDepartement(departement));
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<List<Departement>> updateVille(@PathVariable String id, @RequestBody Departement updatedVille)
-            throws VilleNotFoundException {
-        int idVille = Integer.parseInt(id);
-        return ResponseEntity.ok(departementService.modifierVille(idVille, updatedVille));
+    public ResponseEntity<List<Departement>> updateDepartement(@PathVariable String id, @RequestBody Departement updatedDepartement) {
+        int idDepartement = Integer.parseInt(id);
+        return ResponseEntity.ok(departementService.modifierDepartement(idDepartement, updatedDepartement));
     }
 
     @DeleteMapping("delete/{id}")
-    public ResponseEntity<List<Departement>> deleteVille(@PathVariable String id)
-            throws VilleInsertionException, VilleNotFoundException {
-        int idVille = Integer.parseInt(id);
-        return ResponseEntity.ok(departementService.supprimerVille(idVille));
+    public ResponseEntity<List<Departement>> deleteDepartement(@PathVariable String id) {
+        int idDepartement = Integer.parseInt(id);
+        return ResponseEntity.ok(departementService.supprimerDepartement(idDepartement));
     }
 }

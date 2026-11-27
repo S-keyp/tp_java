@@ -1,9 +1,14 @@
 package com.example.tp3.services;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.example.tp3.dao.VilleDAO;
@@ -19,6 +24,14 @@ public class VilleService {
     @Autowired
     private VilleDAO villeDAO;
     private DTOMapper dtoMapper;
+    private static final Logger LOGGER = LoggerFactory.getLogger(VilleService.class);
+
+    private Ville sign(Ville ville) {
+        Authentication utilisateur = SecurityContextHolder.getContext().getAuthentication();
+        ville.setUserMaj(utilisateur.getName());
+        ville.setDateMaj(LocalDateTime.now());
+        return ville;
+    }
 
     public List<VilleDTO> extractVilles() {
         List<Ville> villes = villeDAO.getVilles();
@@ -57,16 +70,22 @@ public class VilleService {
         if (ville.getNom().isBlank() || ville.getPopulation() < 1) {
             throw new VilleInsertionException();
         }
-        return villeDAO.createVille(ville);
+        LOGGER.info("Modification ville : id={}, nom={}", ville.getId(),
+                ville.getNom());
+        return villeDAO.createVille(sign(ville));
     }
 
     @Transactional
     public List<Ville> modifierVille(int idVille, Ville villeModifiee) {
-        return villeDAO.modifyVille(idVille, villeModifiee);
+        LOGGER.info("Modification ville : id={}, nom={}", villeModifiee.getId(),
+                villeModifiee.getNom());
+        return villeDAO.modifyVille(idVille, sign(villeModifiee));
     }
 
     @Transactional
     public List<Ville> supprimerVille(int idVille) {
+        String utilisateur = SecurityContextHolder.getContext().getAuthentication().getName();
+        LOGGER.info("Suppression ville : utilisateur={}, id={}", utilisateur, idVille);
         return villeDAO.deleteVille(idVille);
     }
 }

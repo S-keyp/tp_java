@@ -28,9 +28,9 @@ public class UtilisateurDAO {
         return query.getSingleResult();
     }
 
-    public List<Utilisateur> createUtilisateur(Utilisateur utilisateur) {
+    public Utilisateur createUtilisateur(Utilisateur utilisateur) {
         em.persist(utilisateur);
-        return getUtilisateurs();
+        return utilisateur;
     }
 
     public List<Utilisateur> deleteUtilisateur(int id) {

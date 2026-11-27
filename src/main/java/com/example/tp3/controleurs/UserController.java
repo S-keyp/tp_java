@@ -29,22 +29,16 @@ public class UserController {
         return (List<Utilisateur>) userService.getAll();
     }
 
-    // @GetMapping("/{id}")
-    // public ResponseEntity<Utilisateur> getUtilisateur(@PathVariable String id) {
-    // int parsedId = Integer.parseInt(id);
-    // return ResponseEntity.ok(userService.extractUtilisateur(parsedId));
-    // }
-
     @GetMapping("/create")
-    public ResponseEntity insertUtilisateur(@RequestBody Utilisateur user) {
-        // Utilisateur user = new Utilisateur("azerty", "azerty", List.of(new
-        // Role("ROLE_ADMIN")));
+    public ResponseEntity<Utilisateur> insertUtilisateur(@RequestBody Utilisateur user) {
+        logger.info("Nouvel utilisateur crée");
         return ResponseEntity.ok(userService.insertUtilisateur(user));
     }
-
+    
     @DeleteMapping("delete/{id}")
     public ResponseEntity<List<Utilisateur>> deleteUtilisateur(@PathVariable String id) {
         int idUtilisateur = Integer.parseInt(id);
+        logger.info("Utilisateur id: {} supprimé", id);
         return ResponseEntity.ok(userService.supprimerUtilisateur(idUtilisateur));
     }
 }

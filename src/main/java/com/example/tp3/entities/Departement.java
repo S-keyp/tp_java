@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,6 +24,9 @@ public class Departement {
     @Size(min = 2)
     private String nom;
     private int code;
+    @Column(name="user_maj")
+    private String userMaj;
+    @Column(name="date_maj")
     private LocalDateTime dateMaj;
 
     @JsonIgnore
@@ -69,6 +73,14 @@ public class Departement {
 
     public void setVilles(List<Ville> villes) {
         this.villes = villes;
+    }
+
+    public String getUserMaj() {
+        return this.userMaj;
+    }
+
+    public void setUserMaj(String userMaj) {
+        this.userMaj = userMaj;
     }
 
     public LocalDateTime getDateMaj() {

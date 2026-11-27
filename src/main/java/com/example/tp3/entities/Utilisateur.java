@@ -42,6 +42,14 @@ public class Utilisateur implements UserDetails {
         return this.roles;
     }
 
+    public int getId() {
+        return this.id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     @Override
     public String getPassword() {
         return this.password;

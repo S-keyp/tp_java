@@ -2,6 +2,7 @@ package com.example.tp3.entities;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,6 +27,10 @@ public class Ville {
     @Min(value = 10)
     private int population;
 
+    @Column(name="user_maj")
+    private String userMaj;
+
+    @Column(name="date_maj")
     private LocalDateTime dateMaj;
 
     @ManyToOne
@@ -72,6 +77,14 @@ public class Ville {
 
     public void setDepartement(Departement departement) {
         this.departement = departement;
+    }
+
+    public String getUserMaj() {
+        return this.userMaj;
+    }
+
+    public void setUserMaj(String userMaj) {
+        this.userMaj = userMaj;
     }
 
     public LocalDateTime getDateMaj() {

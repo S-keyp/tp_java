@@ -29,7 +29,11 @@ public class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username);
+        Utilisateur utilisateur = userRepository.findByUsername(username);
+        if (utilisateur == null) {
+            throw new UsernameNotFoundException("Utilisateur inconnu.");
+        }
+        return utilisateur;
     }
 
     public List<Utilisateur> getAll() {
@@ -37,7 +41,7 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public List<Utilisateur> insertUtilisateur(Utilisateur utilisateur) {
+    public Utilisateur insertUtilisateur(Utilisateur utilisateur) {
         Utilisateur encryptedUser = new Utilisateur(utilisateur.getUsername(),
                 encoder.encode(utilisateur.getPassword()), List.of(new Role("ROLE_ADMIN")));
         return userDAO.createUtilisateur(encryptedUser);

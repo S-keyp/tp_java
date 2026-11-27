@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.tp3.dao.VilleDAO;
+import com.example.tp3.dto.VilleDTO;
 import com.example.tp3.entities.Departement;
 import com.example.tp3.entities.Ville;
 import com.example.tp3.services.VilleService;
@@ -39,7 +40,7 @@ class Tp3ApplicationTests {
 	@Test
 	void extraireToutes() {
 		Mockito.when(VilleDAO.getVilles()).thenReturn(List.of(new Ville("Angers", 142000)));
-		Iterable<Ville> villes = villeService.extractVilles();
+		Iterable<VilleDTO> villes = villeService.extractVilles();
 		System.out.println("===================");
 		System.out.println(villes);
 		System.out.println("===================");
@@ -50,11 +51,6 @@ class Tp3ApplicationTests {
 	void getAllVilles() throws Exception {
 		Ville v = new Ville("Angers", 142000);
 		v.setDepartement(new Departement("Maine-et-Loire", 49));
-		// when(villeRepository.findAll()).thenReturn(List.of(v));
-		// this.mockMvc.perform(MockMvcRequestBuilders.get("/villes"))
-		// 		.andDo(print())
-		// 		.andExpect(status().isOk())
-		// 		.andExpect(content().string(containsString("Angers")));
 	}
 
 	@Test
