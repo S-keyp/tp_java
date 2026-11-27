@@ -12,7 +12,7 @@ import com.example.tp3.entities.Departement;
 
 import jakarta.transaction.Transactional;
 
-@Service 
+@Service
 public class DepartementService {
     @Autowired
     private DepartementDAO villeDAO;
@@ -26,12 +26,12 @@ public class DepartementService {
 
     public List<Departement> extractDepartements() {
         return villeDAO.getVilles();
-    }   
+    }
 
-    public Departement extractVille(int idVille){
+    public Departement extractVille(int idVille) {
         return villeDAO.getVilleById(idVille);
     }
-    
+
     public List<Departement> extractVilles(String suffixe, Integer min, Integer max) {
         if (suffixe != null && min == null && max == null) {
             return villeDAO.getVilleNameLike(suffixe);
@@ -39,18 +39,18 @@ public class DepartementService {
         if (suffixe == null && min != null && max == null) {
             return villeDAO.getVillePopMin(min);
         }
-        
+
         return villeDAO.getVillePopMinPopMax(min, max);
-        
+
     }
 
     @Transactional
-    public List<Departement> insertVille(Departement ville){
+    public List<Departement> insertVille(Departement ville) {
         return villeDAO.createVille(ville);
     }
 
     @Transactional
-    public List<Departement> modifierVille(int idVille, Departement villeModifiee){
+    public List<Departement> modifierVille(int idVille, Departement villeModifiee) {
         return villeDAO.modifyVille(idVille, villeModifiee);
     }
 
@@ -58,5 +58,5 @@ public class DepartementService {
     public List<Departement> supprimerVille(int idVille) {
         return villeDAO.deleteVille(idVille);
     }
-    
+
 }

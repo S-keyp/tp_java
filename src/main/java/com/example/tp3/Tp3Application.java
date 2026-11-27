@@ -13,8 +13,8 @@ public class Tp3Application {
 			= LoggerFactory.getLogger(Example.class);
 	  
 	public static void main(String[] args) {
-		SpringApplication.run(Tp3Application.class, args);
 		logger.info("Example log from {}", Example.class.getSimpleName());
+		SpringApplication.run(Tp3Application.class, args);
 	}
 
 }

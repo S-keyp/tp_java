@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.tp3.dto.VilleDTO;
 import com.example.tp3.entities.Ville;
 import com.example.tp3.exceptions.VilleInsertionException;
 import com.example.tp3.exceptions.VilleNotFoundException;
@@ -44,8 +46,9 @@ public class VilleControleur {
      * 
      * @return - List<Ville>
      */
+    @Secured({ "ROLE_USER", "ROLE_ADMIN" })
     @GetMapping
-    public List<Ville> getVilles() {
+    public List<VilleDTO> getVilles() {
         return villeService.extractVilles();
     }
 
@@ -56,12 +59,13 @@ public class VilleControleur {
      * @return - ResponseEntity<Ville>
      * @throws VilleNotFoundException
      */
+    @Secured({ "ROLE_USER", "ROLE_ADMIN" })
     @GetMapping("/{id}")
-    public ResponseEntity<Ville> getVille(@PathVariable String id) throws VilleNotFoundException {
+    public ResponseEntity<VilleDTO> getVille(@PathVariable String id) throws VilleNotFoundException {
         int parsedId = Integer.parseInt(id);
         return ResponseEntity.ok(villeService.extractVille(parsedId));
     }
-    
+
     /**
      * Extrait une ville à l'aide de son Id
      * 
@@ -69,18 +73,20 @@ public class VilleControleur {
      * @return - ResponseEntity<Ville>
      * @throws VilleNotFoundException
      */
+    @Secured({ "ROLE_USER", "ROLE_ADMIN" })
     @GetMapping("/infos/{id}")
-    public ResponseEntity getVilleInfo(@PathVariable String id) throws VilleNotFoundException {
+    public ResponseEntity<VilleDTO> getVilleInfo(@PathVariable String id) throws VilleNotFoundException {
         int parsedId = Integer.parseInt(id);
-        Ville ville = villeService.extractVille(parsedId);
-        return ResponseEntity.ok("");
+        VilleDTO ville = villeService.extractVille(parsedId);
+        return ResponseEntity.ok(ville);
     }
 
+    @Secured({ "ROLE_USER", "ROLE_ADMIN" })
     @GetMapping("/fiche/{id}")
     public void getFicheVille(@PathVariable String id, HttpServletResponse response)
             throws IOException, DocumentException, VilleNotFoundException {
         int parsedId = Integer.parseInt(id);
-        Ville ville = villeService.extractVille(parsedId);
+        VilleDTO ville = villeService.extractVille(parsedId);
 
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=\"fichier.pdf\"");
@@ -101,7 +107,7 @@ public class VilleControleur {
         table.addCell(new PdfPCell(new Phrase("Name")));
         table.addCell(new PdfPCell(new Phrase("Population")));
 
-        table.addCell(new PdfPCell(new Phrase(ville.getId().toString())));
+        table.addCell(new PdfPCell(new Phrase(String.valueOf(ville.getId()))));
         table.addCell(new PdfPCell(new Phrase(ville.getNom())));
         table.addCell(new PdfPCell(new Phrase(String.valueOf(ville.getPopulation()))));
 
@@ -110,11 +116,12 @@ public class VilleControleur {
     }
 
     @GetMapping("/recherche")
-    public ResponseEntity<List<Ville>> getVillesFromSuffix(@RequestParam(required = false) String suffix,
+    public ResponseEntity<List<VilleDTO>> getVillesFromSuffix(@RequestParam(required = false) String suffix,
             @RequestParam(required = false) int min, @RequestParam(required = false) int max) {
         return ResponseEntity.ok(villeService.extractVilles(suffix, min, max));
     }
 
+    @Secured({ "ROLE_ADMIN" })
     @PostMapping("/create")
     public ResponseEntity insertVille(@RequestBody Ville ville) throws VilleInsertionException {
         try {
@@ -124,6 +131,7 @@ public class VilleControleur {
         }
     }
 
+    @Secured({ "ROLE_ADMIN" })
     @PutMapping("/update/{id}")
     public ResponseEntity<List<Ville>> updateVille(@PathVariable String id, @RequestBody Ville updatedVille)
             throws VilleNotFoundException {
@@ -131,6 +139,7 @@ public class VilleControleur {
         return ResponseEntity.ok(villeService.modifierVille(idVille, updatedVille));
     }
 
+    @Secured({ "ROLE_ADMIN" })
     @DeleteMapping("delete/{id}")
     public ResponseEntity<List<Ville>> deleteVille(@PathVariable String id)
             throws VilleInsertionException, VilleNotFoundException {

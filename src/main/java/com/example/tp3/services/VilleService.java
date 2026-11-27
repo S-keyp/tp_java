@@ -1,39 +1,55 @@
 package com.example.tp3.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.tp3.dao.VilleDAO;
+import com.example.tp3.dto.VilleDTO;
 import com.example.tp3.entities.Ville;
 import com.example.tp3.exceptions.VilleInsertionException;
+import com.example.tp3.object_mapper.DTOMapper;
 
 import jakarta.transaction.Transactional;
 
-@Service 
+@Service
 public class VilleService {
     @Autowired
     private VilleDAO villeDAO;
+    private DTOMapper dtoMapper;
 
-    public List<Ville> extractVilles() {
-        return villeDAO.getVilles();
-    }   
-
-    public Ville extractVille(int idVille){
-        return villeDAO.getVilleById(idVille);
+    public List<VilleDTO> extractVilles() {
+        List<Ville> villes = villeDAO.getVilles();
+        List<VilleDTO> villesDto = new ArrayList<>();
+        for (Ville v : villes) {
+            villesDto.add(dtoMapper.versVilleDTO(v));
+        }
+        return villesDto;
     }
-    
-    public List<Ville> extractVilles(String suffixe, Integer min, Integer max) {
+
+    public VilleDTO extractVille(int idVille) {
+        return dtoMapper.versVilleDTO(villeDAO.getVilleById(idVille));
+    }
+
+    public List<VilleDTO> extractVilles(String suffixe, Integer min, Integer max) {
+        List<VilleDTO> villesDto = new ArrayList<>();
         if (suffixe != null && min == null && max == null) {
-            return villeDAO.getVilleNameLike(suffixe);
+            for (Ville v : villeDAO.getVilleNameLike(suffixe)) {
+                villesDto.add(dtoMapper.versVilleDTO(v));
+            }
+        } else if (suffixe == null && min != null && max == null) {
+            for (Ville v : villeDAO.getVillePopMin(min)) {
+                villesDto.add(dtoMapper.versVilleDTO(v));
+            }
+        } else {
+            for (Ville v : villeDAO.getVillePopMinPopMax(min, max)) {
+                villesDto.add(dtoMapper.versVilleDTO(v));
+            }
         }
-        if (suffixe == null && min != null && max == null) {
-            return villeDAO.getVillePopMin(min);
-        }
-        
-        return villeDAO.getVillePopMinPopMax(min, max);
-        
+
+        return villesDto;
     }
 
     @Transactional
@@ -45,7 +61,7 @@ public class VilleService {
     }
 
     @Transactional
-    public List<Ville> modifierVille(int idVille, Ville villeModifiee){
+    public List<Ville> modifierVille(int idVille, Ville villeModifiee) {
         return villeDAO.modifyVille(idVille, villeModifiee);
     }
 

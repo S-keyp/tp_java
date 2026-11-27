@@ -67,7 +67,7 @@ public class DepartementControleur {
         int parsedId = Integer.parseInt(id);
         return ResponseEntity.ok(departementService.extractVille(parsedId));
     }
-    
+
     /**
      * Extrait une departement à l'aide de son Id
      * 
@@ -122,7 +122,8 @@ public class DepartementControleur {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<List<Departement>> insertVille(@RequestBody Departement departement) throws VilleInsertionException {
+    public ResponseEntity<List<Departement>> insertVille(@RequestBody Departement departement)
+            throws VilleInsertionException {
         return ResponseEntity.ok(departementService.insertVille(departement));
     }
 

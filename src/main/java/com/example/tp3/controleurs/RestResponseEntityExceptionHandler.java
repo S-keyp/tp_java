@@ -13,7 +13,7 @@ public class RestResponseEntityExceptionHandler {
     protected ResponseEntity<String> insertError(VilleInsertionException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
     }
-    
+
     @ExceptionHandler({ VilleNotFoundException.class })
     protected ResponseEntity<String> notFoundError(VilleNotFoundException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
